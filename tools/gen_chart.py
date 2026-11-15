@@ -48,9 +48,14 @@ DEFAULT_DATA = os.path.normpath(os.path.join(
 
 
 def load_series(path, code, period="1d"):
-    """把 series[].periods[period] 展平成 build() 期望的顶层 c/o/h/l/d。
-    新版 data.json 把蜡烛挪进了 periods 里，build() 只认顶层键，
-    所以挑出周期、把 t 转成 YYYYMMDD 日期串再向上展平。"""
+    """取一个 (标的, 周期) 的 K 线，展平成 build() 期望的顶层 c/o/h/l/d。
+
+    **v3 数据包**：清单 `data.json` 的 `series[].periods[period]` 里只剩元信息
+    （count/firstT/lastT/baseline），K 线本体拆到了 `bars/<code>_<period>.json`
+    （列式 `{t,o,h,l,c,v}`）。所以先用清单确认这个周期确实导出了，
+    再按 `barsBase` 去读本体；旧版那种「清单里直接带 t/o/h/l/c」的写法
+    在拆文件之后会拿到一个 dict 而不是数组，报 `KeyError: 't'`。
+    """
     with open(path, encoding="utf-8") as f:
         doc = json.load(f)
     hit = next((s for s in doc["series"] if s["code"] == code), None)
@@ -61,7 +66,15 @@ def load_series(path, code, period="1d"):
     if period not in periods:
         have = ", ".join(periods.keys())
         sys.exit("%s 没有周期 %s，只有：%s" % (code, period, have))
-    p = periods[period]
+
+    base = doc.get("barsBase") or "bars/"
+    bars_path = os.path.normpath(os.path.join(
+        os.path.dirname(os.path.abspath(path)), base, "%s_%s.json" % (code, period)
+    ))
+    if not os.path.isfile(bars_path):
+        sys.exit("找不到 K 线文件：%s" % bars_path)
+    with open(bars_path, encoding="utf-8") as f:
+        p = json.load(f)
     d = [time.strftime("%Y%m%d", time.localtime(int(t))) for t in p["t"]]
     return {
         "code": hit["code"],

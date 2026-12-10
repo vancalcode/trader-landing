@@ -2,8 +2,8 @@
 window.APP_META = {
   "versionName": "1.0.0",
   "versionCode": 1,
-  "size": 28475963,
-  "sizeText": "27.2 MB",
-  "sha256": "4f3bb14f1ea9e35fd4ad2b127632d8a8fbb189c917302317b1ed1e1c6eb7363b",
-  "builtAt": "2026-11-15 09:11",
+  "size": 29504903,
+  "sizeText": "28.1 MB",
+  "sha256": "89ffff4f74a38b1c1e1fb48f0c5616bef04ba27437810da2203be36c3a37b659",
+  "builtAt": "2026-12-10 15:59",
 };
